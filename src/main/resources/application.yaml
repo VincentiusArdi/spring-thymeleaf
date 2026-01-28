@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: demo
+  datasource:
+    url: jdbc:postgresql://localhost:5432/Stunting?currentSchema=stunting_diagnosis&stringtype=unspecified
+    username: postgres
+    password: 
+    cachePrepStmts: true
+    prepStmtCacheSize: 250
+    prepStmtCacheSqlLimit: 2048
+    useServerPrepStmts: true
+    pool-prepared-statements: true
+    driver-class-name: org.postgresql.Driver
+    max-open-prepared-statements: 250
+    auto-commit: true
+    platform: postgresql
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      minimumIdle: 50
+      maximumPoolSize: 100
+      idleTimeout: 10000
+      leak-detection-threshold: 300000
+      maxLifetime: 60000
+      connectionTimeout: 300000
+      connectionInitSql: select 1 as auth
+      connectionTestQuery: select 1 as auth
+      poolName: postgresLocalConnection
+
+server:
+  port: 10066
+
+
+mybatis:
+  type-alias-package: com.thymelaf.demo.model
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

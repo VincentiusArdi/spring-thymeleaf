@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+    <div th:replace="~{fragments/navbar :: header}"></div>
+
+    <div class="container custom-container mt-5 shadow-sm">
+        <h2 class="mb-4 text-primary"><i class="bi bi-person-bounding-box me-2"></i>Daftar Murid</h2>
+        <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-body">
+            <form id="filterForm" th:action="@{/tasks/getStudent}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="kelas" class="form-label fw-bold">Kelas</label>
+                    <select name="kelas" id="kelas" class="form-select">
+                        <option value="">-- Semua Kelas --</option>
+                        <!-- <option value="1" th:selected="${selectedKelas == 1}">Kelas 1</option>
+                        <option value="2" th:selected="${selectedKelas == 2}">Kelas 2</option>
+                        <option value="3" th:selected="${selectedKelas == 3}">Kelas 3</option>
+                        <option value="4" th:selected="${selectedKelas == 4}">Kelas 4</option>
+                        <option value="5" th:selected="${selectedKelas == 5}">Kelas 5</option>
+                        <option value="6" th:selected="${selectedKelas == 6}">Kelas 6</option> -->
+                        <option 
+                            th:each="i : ${#numbers.sequence(1, 6)}" 
+                            th:value="${i}" th:text="'Kelas ' + ${i}"
+                            th:selected="${selectedKelas == i}"
+                        ></option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="jenisKelamin" class="form-label fw-bold">Jenis Kelamin</label>
+                    <select name="jenisKelamin" id="jenisKelamin" class="form-select">
+                        <option value="">-- Semua --</option>
+                        <option value="L" th:selected="${selectedJK == 'L'}">Laki-laki</option>
+                        <option value="P" th:selected="${selectedJK == 'P'}">Perempuan</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-search me-2"></i>Cari
+                    </button>
+                    <a th:href="@{/tasks/getStudent}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Reset
+                    </a>
+                </div>
+            </form>
+
+            <script>
+                document.getElementById('filterForm').addEventListener('submit', function() {
+                    // Ambil semua element select di dalam form
+                    const selects = this.querySelectorAll('select');
+                    
+                    selects.forEach(select => {
+                        // Jika user memilih opsi dengan value "" (kosong)
+                        if (select.value === "") {
+                            // Hapus atribut name agar tidak muncul di URL (?kelas=)
+                            select.removeAttribute('name');
+                        }
+                    });
+                });
+            </script>
+        </div>
+    </div>
+        <table id="myTable" class="table table-hover task-table">
+            <thead>
+                <tr>
+                    <th class="text-center mb-4">NAMA</th>
+                    <th class="text-center mb-4">JENIS KELAMIN</th>
+                    <th class="text-center mb-4">TTL</th>
+                    <th class="text-center mb-4">AGAMA</th>
+                    <th class="text-center mb-4">ALAMAT</th>
+                    <th class="text-center mb-4">AKSI</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="student, stat : ${studentList}">
+                    <td class="align-middle" th:text="${student.nama}"></td>
+                    <td class="align-middle text-center">
+                        <i th:class="${student.jenisKelamin == 'L' ? 'bi bi-gender-male text-primary':'bi bi-gender-female text-danger'}"></i>
+                    </td>
+                    <td class="align-middle" th:text="${student.ttl}"></td>
+                    <td class="align-middle" th:text="${student.agama}"></td>
+                    <td class="align-middle" th:text="${student.alamat}"></td>
+                    <td class="align-middle text-center">
+                        <div class="btn-group" role="group">
+                            <button type="button" 
+                                    class="btn btn-outline-primary btn-sm"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#editModal">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+
+                            <button type="button" 
+                                    class="btn btn-outline-danger btn-sm"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#deleteModal">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <!-- <nav th:if="${totalPages > 1}" aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center shadow-sm">
+                
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" 
+                    th:href="@{/tasks/getStudent(page=${currentPage - 1}, kelas=${selectedKelas}, jenisKelamin=${selectedJK})}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+
+                <li class="page-item" 
+                    th:each="p : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${p == currentPage} ? 'active'">
+                    <a class="page-link" 
+                    th:href="@{/tasks/getStudent(page=${p}, kelas=${selectedKelas}, jenisKelamin=${selectedJK})}" 
+                    th:text="${p + 1}">1</a>
+                </li>
+
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                    <a class="page-link" 
+                    th:href="@{/tasks/getStudent(page=${currentPage + 1}, kelas=${selectedKelas}, jenisKelamin=${selectedJK})}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                
+            </ul>
+            <p class="text-center text-muted small" th:text="'Halaman ' + ${currentPage + 1} + ' dari ' + ${totalPages}"></p>
+        </nav> -->
+
+        <div th:if="${#lists.isEmpty(studentList)}" class="text-center py-4">
+            <p class="text-muted">Tidak ada data saat ini.</p>
+        </div>
+    </div>
+
+    <!-- JS TABLE -->
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#myTable').DataTable({
+                "paging": true,   // Kita pakai pagination dari Spring (Thymeleaf)
+                "info": true,     // Mematikan tulisan "Showing 1 to 10 of 10"
+                "searching": true, // Tetap nyalakan jika ingin fitur cari instan di tabel
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/id.json" // Bahasa Indonesia
+                }
+            });
+        });
+    </script>
+</body>
+</html>

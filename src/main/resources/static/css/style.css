@@ -1,0 +1,49 @@
+/* style.css */
+
+/* Kita fokus pada styling container agar lebih unik dari standar Bootstrap */
+.custom-container {
+    max-width: 900px; /* Sedikit lebih lebar dari CSS lamamu */
+    background: white;
+    padding: 40px;
+    border-radius: 20px; /* Lebih bulat dari border-radius default Bootstrap */
+    border: none;
+}
+
+/* Mempercantik Header Tabel (Menimpa default Bootstrap) */
+.task-table thead th {
+    background-color: #007bff !important; /* Gunakan !important jika Bootstrap menang */
+    color: white;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+/* Transisi halus untuk tombol */
+.btn {
+    transition: all 0.3s;
+    border-radius: 8px;
+}
+
+.form-control {
+    border-radius: 8px;
+    padding: 10px 15px;
+}
+
+.form-control:focus {
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+}
+
+/* Modifikasi Badge agar ukurannya lebih proporsional */
+.badge {
+    padding: 0.5em 1em; /* Menggunakan unit em agar skalabel */
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+/* Tetap gunakan warna brand kamu jika ingin beda dari hijau/merah standar Bootstrap */
+.bg-success { background-color: #28a745 !important; }
+.bg-danger { background-color: #dc3545 !important; }
+
+.page-item.active .page-link {
+    background-color: #007bff; /* Biru sesuai header */
+    border-color: #007bff;
+}
